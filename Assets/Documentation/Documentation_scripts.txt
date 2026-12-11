@@ -4,7 +4,7 @@
 
 -BruteHitbox - Placed on the Brute's left and right child trigger colliders. Deals damage to the player once per activation when the player touches the hitbox while it is enabled.
 
--CameraMovement - Controls the camera movement by following the player. Restricts the camera's movement within the background boundaries to prevent showing areas outside the game world. The limits are calculated once at start, so all backgrounds must be the same size.
+-CameraMovement - Controls the camera movement by following the player. Restricts the camera's movement within the background boundaries to prevent showing areas outside the game world. Top Padding lets the camera move above the background, leaving an empty strip for the room text. The limits are calculated once at start, so all backgrounds must be the same size.
 
 -EnemyHealth - Manages enemy health. Tracks maximum and current HP, applies damage when hit by player projectiles, and shows a red flash on damage. On death it disables the enemy's other scripts, colliders and animator, makes it fall sideways away from the player, lets it lie briefly, fades it out and then destroys it. Exposes a HitCenter (position plus Hit Offset) that projectiles use for hit detection, so enemies with bottom-center pivots can still be hit on the body. Also exposes IsDead, which RoomManager uses to count remaining enemies.
 
@@ -20,7 +20,7 @@
 
 -MageSpellAttack - Controls the player's spell attack. Shoots the Cat Spell prefab toward the mouse cursor position with a cooldown, supports hold-to-fire, rotates the projectile to the aim direction, and triggers the attack animation.
 
--PlayerHearts - Manages the player's health system. Tracks the maximum and current number of hearts, allows the player to lose health (with a short invulnerability window), flashes the player red on every hit, and triggers an event whenever the health changes. Health carries over between rooms.
+-PlayerHearts - Manages the player's health system. Tracks the maximum and current number of hearts, allows the player to lose health (with a short invulnerability window), flashes the player red on every hit, and triggers an event whenever the health changes. Can be made fully invulnerable with SetInvulnerable(bool) and given a temporary grace period with GrantInvulnerability(seconds); RoomManager uses both during portal entry and exit. Raises a Died event when the last heart is lost. Health carries over between rooms.
 
 -PlayerMovement - Controls the player's movement using the WASD keys. Updates the player's position through Rigidbody2D and controls the walking animation using the Animator.
 
@@ -33,3 +33,5 @@
 -Spikes - Test hazard. A trigger collider that damages the player while they stand on it, at most once per damage interval.
 
 -ThrowerAttack - Controls the Thrower/Bomber enemy's attack. When the player is in range, it throws a bomb prefab in an arc toward the player's position with a cooldown. The bomb spawns from a child Spawn Point object that is mirrored to whichever side the player is on. It has no animation code.
+
+-DeathScreen - Controls the death screen. Listens to PlayerHearts.Died and, after a short delay, fades in the death panel (a CanvasGroup assigned in the Inspector) and freezes the game by setting Time.timeScale to 0, so projectiles and effects stop behind the screen. The fade uses unscaled time, so it still plays while the game is frozen. The restart button calls Restart(), which resets the time scale and reloads the active scene, so the room counter, spawns and player health all return to their starting state. It must sit on an always-active object (not on the panel itself), because the panel is disabled at the start.
