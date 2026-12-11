@@ -5,6 +5,7 @@ public class CameraMovement : MonoBehaviour
 {
     [SerializeField] private GameObject player;
     [SerializeField] private SpriteRenderer background;
+    [SerializeField] private float topPadding = 1f;
 
     private Vector3 _offset;
     private float _minX, _maxX, _minY, _maxY;
@@ -23,7 +24,7 @@ public class CameraMovement : MonoBehaviour
         _minX = bounds.min.x + cameraWidth;
         _maxX = bounds.max.x - cameraWidth;
         _minY = bounds.min.y + cameraHeight;
-        _maxY = bounds.max.y - cameraHeight;
+        _maxY = bounds.max.y - cameraHeight + topPadding;
     }
 
     void LateUpdate()
