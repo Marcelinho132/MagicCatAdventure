@@ -54,6 +54,11 @@ public class RoomManager : MonoBehaviour
     [SerializeField] private int maxPlacementAttempts = 40;
     [SerializeField] private float playerSafeRadius = 3f;  // no spawns this close to the player's entry point
     [SerializeField] private float portalRadius = 1.5f;
+    [SerializeField] private float minPortalPlayerDistance = 4f;
+
+    [Header("Room borders")]
+    [SerializeField] private float borderThickness = 2f;
+    [SerializeField] private float borderInset = 0f; // moves the walls inward
 
     [Header("Special rooms")]
     [SerializeField] private List<SpecialRoomEntry> specialRooms = new List<SpecialRoomEntry>();
@@ -66,18 +71,24 @@ public class RoomManager : MonoBehaviour
     [SerializeField] private float walkOutDistance = 2f; // keep below Player Safe Radius
     [SerializeField] private float minClearDelay = 1f;
     [SerializeField] private float maxClearDelay = 3f;
+    [SerializeField] private float entryGraceTime = 0.5f;
+
+    [SerializeField] private float exitPortalMinDistance = 2f;
+    [SerializeField] private float exitPortalMaxDistance = 3.5f;
 
     private readonly List<EnemyHealth> enemies = new List<EnemyHealth>();
     private readonly List<GameObject> spawnedHazards = new List<GameObject>();
-    private readonly List<(Vector2 pos, float radius)> occupied = new List<(Vector2, float)>();
+    private readonly List<(Vector2 pos, float radius)> occupied = new List<(Vector2 pos, float radius)>();
 
     private static readonly int IsMovingHash = Animator.StringToHash("isMoving");
 
     private Portal portal;
     private PlayerMovement playerMovement;
     private MageSpellAttack playerSpell;
+    private PlayerHearts playerHearts;
     private Rigidbody2D playerRb;
     private Animator playerAnimator;
+    private BoxCollider2D[] borderColliders;
     private GameObject specialRoomInstance;
     private Sprite lastBackground;
     private Vector2 entryPoint, exitPoint, walkOutTarget;
@@ -89,14 +100,28 @@ public class RoomManager : MonoBehaviour
     {
         playerMovement = player.GetComponent<PlayerMovement>();
         playerSpell = player.GetComponent<MageSpellAttack>();
+        playerHearts = player.GetComponentInChildren<PlayerHearts>();
         playerRb = player.GetComponent<Rigidbody2D>();
         playerAnimator = player.GetComponentInChildren<Animator>();
-
+        playerHearts = player.GetComponentInChildren<PlayerHearts>();
+        playerHearts.Died += OnPlayerDied;
         portal = Instantiate(portalPrefab);
         portal.PlayerEntered += () => portalEntered = true;
         portal.Hide();
 
         StartCoroutine(RoomLoop());
+    }
+
+    private void OnDestroy()
+    {
+        if (playerHearts != null) playerHearts.Died -= OnPlayerDied;
+    }
+
+    private void OnPlayerDied()
+    {
+        StopAllCoroutines();      // ends RoomLoop, no more rooms
+        SetPlayerControl(false);
+        SetEnemiesFrozen(true);
     }
 
     private IEnumerator RoomLoop()
@@ -109,6 +134,7 @@ public class RoomManager : MonoBehaviour
             SetPlayerControl(false);
             GenerateRoom();
             player.transform.position = entryPoint;
+            playerRb.position = entryPoint;
 
             yield return Fade(0f);
 
@@ -122,7 +148,7 @@ public class RoomManager : MonoBehaviour
             if (isSpecialRoom)
             {
                 // Exit is open right away, the player leaves whenever they want
-                portal.Show(exitPoint, true);
+                PlaceExitPortal();
                 while (!portalEntered) yield return null;
                 SetPlayerControl(false);
             }
@@ -132,7 +158,7 @@ public class RoomManager : MonoBehaviour
                 yield return new WaitForSeconds(Random.Range(minClearDelay, maxClearDelay));
 
                 SetPlayerControl(false);
-                portal.Show(exitPoint, true);
+                PlaceExitPortalNear();
                 yield return WalkTo(exitPoint, true);
             }
 
@@ -151,6 +177,7 @@ public class RoomManager : MonoBehaviour
 
         lastBackground = PickBackground();
         background.sprite = lastBackground;
+        BuildBorders();
 
         occupied.Clear();
         Bounds b = background.bounds;
@@ -179,6 +206,34 @@ public class RoomManager : MonoBehaviour
 
         portal.Show(entryPoint, false);
         SetEnemiesFrozen(true);
+    }
+
+    private void BuildBorders()
+    {
+        if (borderColliders == null)
+        {
+            GameObject root = new GameObject("RoomBorders");
+            borderColliders = new BoxCollider2D[4];
+            for (int i = 0; i < 4; i++)
+                borderColliders[i] = root.AddComponent<BoxCollider2D>();
+        }
+
+        Bounds b = background.bounds;
+        float t = borderThickness;
+        float minX = b.min.x + borderInset, maxX = b.max.x - borderInset;
+        float minY = b.min.y + borderInset, maxY = b.max.y - borderInset;
+        float w = maxX - minX, h = maxY - minY;
+
+        SetBorder(borderColliders[0], new Vector2(minX - t / 2f, b.center.y), new Vector2(t, h + 2f * t)); // left
+        SetBorder(borderColliders[1], new Vector2(maxX + t / 2f, b.center.y), new Vector2(t, h + 2f * t)); // right
+        SetBorder(borderColliders[2], new Vector2(b.center.x, minY - t / 2f), new Vector2(w + 2f * t, t)); // bottom
+        SetBorder(borderColliders[3], new Vector2(b.center.x, maxY + t / 2f), new Vector2(w + 2f * t, t)); // top
+    }
+
+    private void SetBorder(BoxCollider2D col, Vector2 center, Vector2 size)
+    {
+        col.offset = center;
+        col.size = size;
     }
 
     private Sprite PickBackground()
@@ -271,7 +326,7 @@ public class RoomManager : MonoBehaviour
     }
 
     // Rejection sampling: random point inside the background that doesn't overlap anything already placed
-    private bool TryFindSpot(float radius, out Vector2 result)
+    private bool TryFindSpot(float radius, out Vector2 result, Vector2? avoid = null, float avoidDistance = 0f)
     {
         Bounds b = background.bounds;
         float pad = radius + edgeMargin;
@@ -292,6 +347,9 @@ public class RoomManager : MonoBehaviour
                 }
             }
 
+            if (free && avoid.HasValue && Vector2.Distance(candidate, avoid.Value) < avoidDistance)
+                free = false;
+
             if (free)
             {
                 occupied.Add((candidate, radius));
@@ -302,6 +360,70 @@ public class RoomManager : MonoBehaviour
 
         result = default;
         return false;
+    }
+
+    // The exit portal never appears on top of (or right next to) the player
+    private void PlaceExitPortal()
+    {
+        Vector2 playerPos = player.transform.position;
+        if (Vector2.Distance(playerPos, exitPoint) < minPortalPlayerDistance)
+        {
+            if (!TryFindSpot(portalRadius, out Vector2 spot, playerPos, minPortalPlayerDistance))
+                spot = FarthestCorner(playerPos);
+            exitPoint = spot;
+        }
+        portal.Show(exitPoint, true);
+    }
+    private void PlaceExitPortalNear()
+    {
+        const float hazardClearance = 1.2f;
+        Vector2 playerPos = player.transform.position;
+        Bounds b = background.bounds;
+
+        for (int i = 0; i < maxPlacementAttempts; i++)
+        {
+            float angle = Random.value * Mathf.PI * 2f;
+            float dist = Random.Range(exitPortalMinDistance, exitPortalMaxDistance);
+            Vector2 candidate = playerPos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * dist;
+
+            if (candidate.x < b.min.x + edgeMargin || candidate.x > b.max.x - edgeMargin ||
+                candidate.y < b.min.y + edgeMargin || candidate.y > b.max.y - edgeMargin)
+                continue;
+
+            bool blocked = false;
+            foreach (GameObject h in spawnedHazards)
+            {
+                if (h != null && Vector2.Distance(candidate, h.transform.position) < hazardClearance)
+                {
+                    blocked = true;
+                    break;
+                }
+            }
+            if (blocked) continue;
+
+            exitPoint = candidate;
+            portal.Show(exitPoint, true);
+            return;
+        }
+
+        PlaceExitPortal(); // fallback: the old logic
+    }
+    private Vector2 FarthestCorner(Vector2 from)
+    {
+        Bounds b = background.bounds;
+        float pad = portalRadius + edgeMargin;
+        Vector2[] corners =
+        {
+            new Vector2(b.min.x + pad, b.min.y + pad),
+            new Vector2(b.min.x + pad, b.max.y - pad),
+            new Vector2(b.max.x - pad, b.min.y + pad),
+            new Vector2(b.max.x - pad, b.max.y - pad)
+        };
+
+        Vector2 best = corners[0];
+        foreach (Vector2 c in corners)
+            if (Vector2.Distance(c, from) > Vector2.Distance(best, from)) best = c;
+        return best;
     }
 
     private void ClearRoom()
@@ -346,10 +468,17 @@ public class RoomManager : MonoBehaviour
         }
     }
 
+    // Player is invulnerable whenever control is off (entry, exit, transition) plus a short grace after
     private void SetPlayerControl(bool enabled)
     {
         playerMovement.enabled = enabled;
         playerSpell.enabled = enabled;
+
+        if (playerHearts != null)
+        {
+            playerHearts.SetInvulnerable(!enabled);
+            if (enabled) playerHearts.GrantInvulnerability(entryGraceTime);
+        }
 
         if (!enabled)
         {

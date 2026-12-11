@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class EnemyMovement : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 2f;
@@ -17,10 +18,17 @@ public class EnemyMovement : MonoBehaviour
 
     private static readonly int IsMovingHash = Animator.StringToHash("isMoving");
 
+    private Rigidbody2D rb;
+    private Vector2 desiredVelocity;
     private Transform player;
     private Transform[] enemies;
     private float nextScanTime;
     private float sideSign = -1f;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
 
     private void Start()
     {
@@ -33,6 +41,18 @@ public class EnemyMovement : MonoBehaviour
 
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
+    }
+
+    private void FixedUpdate()
+    {
+        rb.linearVelocity = desiredVelocity;
+    }
+
+    // Frozen / dead enemies must stop immediately, otherwise the last velocity keeps them sliding
+    private void OnDisable()
+    {
+        desiredVelocity = Vector2.zero;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
     }
 
     private void Update()
@@ -78,10 +98,7 @@ public class EnemyMovement : MonoBehaviour
             moving = true;
         }
 
-        if (moving)
-            transform.position += (Vector3)(moveDirection * moveSpeed * Time.deltaTime);
-
-        ApplySeparation();
+        desiredVelocity = moveDirection * moveSpeed + ComputeSeparation() * separationDamping;
 
         if (spriteRenderer != null && Mathf.Abs(toPlayer.x) > 0.01f)
             spriteRenderer.flipX = toPlayer.x < 0;
@@ -104,7 +121,7 @@ public class EnemyMovement : MonoBehaviour
             System.Array.Resize(ref enemies, count);
     }
 
-    private void ApplySeparation()
+    private Vector2 ComputeSeparation()
     {
         Vector2 push = Vector2.zero;
 
@@ -125,7 +142,6 @@ public class EnemyMovement : MonoBehaviour
         if (playerDist > 0.001f && playerDist < playerSeparationDistance)
             push += toPlayer / playerDist * (playerSeparationDistance - playerDist);
 
-        if (push.sqrMagnitude > 0.0001f)
-            transform.position += (Vector3)(push * separationDamping * Time.deltaTime);
+        return push;
     }
 }

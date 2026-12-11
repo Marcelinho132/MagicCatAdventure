@@ -12,7 +12,10 @@ public class PlayerHearts : MonoBehaviour
     public UnityEvent<int, int> OnHealthChanged;
 
     private float invulnerableUntil;
+    private bool invulnerable;
 
+    public event System.Action Died;
+    public bool IsDead => currentHearts <= 0;
     void Start()
     {
         currentHearts = maxHearts;
@@ -29,6 +32,7 @@ public class PlayerHearts : MonoBehaviour
 
     public void LoseHeart()
     {
+        if (invulnerable) return;
         if (currentHearts <= 0) return;
         if (Time.time < invulnerableUntil) return;
 
@@ -41,9 +45,12 @@ public class PlayerHearts : MonoBehaviour
 
         if (currentHearts == 0)
         {
-            Debug.Log("Player died!");
+            Died?.Invoke();
         }
+
     }
+
+
 
     private IEnumerator HitFlash()
     {
@@ -54,4 +61,12 @@ public class PlayerHearts : MonoBehaviour
         yield return new WaitForSeconds(0.15f);
         sr.color = original;
     }
+
+    public void SetInvulnerable(bool value) { invulnerable = value; }
+
+    public void GrantInvulnerability(float seconds)
+    {
+        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
+    }
+
 }

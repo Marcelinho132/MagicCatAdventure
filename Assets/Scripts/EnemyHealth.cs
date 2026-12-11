@@ -66,6 +66,13 @@ public class EnemyHealth : MonoBehaviour
         Animator anim = GetComponentInChildren<Animator>();
         if (anim != null) anim.enabled = false;
 
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.simulated = false;
+        }
+
         StartCoroutine(DeathRoutine());
     }
 

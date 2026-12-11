@@ -7,10 +7,12 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private Animator animator;
 
+
     private static readonly int IsMovingHash = Animator.StringToHash("isMoving");
 
     private Rigidbody2D rb;
     private Vector2 moveInput;
+    private void OnDisable() { moveInput = Vector2.zero; }
 
     private void Awake()
     {
