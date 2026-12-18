@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4087480570040165064}
   - component: {fileID: 9135594450815347517}
   - component: {fileID: 3706129373749582213}
+  - component: {fileID: 6859222512763319384}
   m_Layer: 6
   m_Name: Mage
   m_TagString: Enemy
@@ -208,3 +209,19 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &6859222512763319384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7954819110907460672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d135f9c21d84c21438381d20f82e7778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YSort
+  alwaysBehind: 0
+  isStatic: 0
+  yOffset: 0
+  flatOrder: -10000
