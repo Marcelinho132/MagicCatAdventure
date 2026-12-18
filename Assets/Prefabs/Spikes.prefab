@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3804988545681310692}
   - component: {fileID: 7074725858741679682}
   - component: {fileID: 3975910095631345582}
+  - component: {fileID: 8600420018401712934}
   m_Layer: 6
   m_Name: Spikes
   m_TagString: Enemy
@@ -157,3 +158,19 @@ PolygonCollider2D:
       - {x: 0.35131565, y: 0.030219465}
       - {x: -0.33293697, y: 0.031666867}
   m_UseDelaunayMesh: 1
+--- !u!114 &8600420018401712934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345694442252700490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d135f9c21d84c21438381d20f82e7778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YSort
+  alwaysBehind: 0
+  isStatic: 1
+  yOffset: 0
+  flatOrder: -10000

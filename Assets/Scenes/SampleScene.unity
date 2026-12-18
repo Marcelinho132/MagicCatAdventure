@@ -226,6 +226,7 @@ GameObject:
   - component: {fileID: 299453040}
   - component: {fileID: 299453041}
   - component: {fileID: 299453042}
+  - component: {fileID: 299453043}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -453,6 +454,22 @@ MonoBehaviour:
   allowHoldToFire: 1
   animator: {fileID: 0}
   attackTrigger: Attack
+--- !u!114 &299453043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 299453034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d135f9c21d84c21438381d20f82e7778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YSort
+  alwaysBehind: 0
+  isStatic: 0
+  yOffset: 0
+  flatOrder: -10000
 --- !u!1 &304946501
 GameObject:
   m_ObjectHideFlags: 0
@@ -2693,6 +2710,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2138113744}
   m_CullTransparentMesh: 1
+--- !u!1001 &6273564181898934104
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.567
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.101
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412816403545841980, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706317196757386009, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
+      propertyPath: m_Name
+      value: Shopkeeper
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e7a227f537333a9408ca4b92d07e0a49, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2708,3 +2782,4 @@ SceneRoots:
   - {fileID: 1821855813}
   - {fileID: 846722457}
   - {fileID: 1407987945}
+  - {fileID: 6273564181898934104}
